@@ -68,3 +68,27 @@ v4.00 keeps APP0, the ICC profile and both quantization tables byte-identical, a
 - **Driver:** a run of long gaps with doublets at 2739, 3139, 3842 and 4379 (gaps 400, 703, 537). This matches Round 51's "partial-reset lead, runes 2750-4375".
 - **Doublet rate by section (post hoc, NOT significant once you allow for the choice of split):** sections 7-11 run 5.2-5.5 per 1000, sections 12-14 run 7.6-10.8, section 15 runs 6.3. The first four sections have 29 of 86 doublets where 36.5 are expected (binomial p ≈ 0.05 one-sided, before correcting for the choice of split).
 - **Relevant open work:** Dukotah Round 56 (T7 model comparison; prediction checker for candidate keys) is claimable now. Doing it properly needs their panel-R51-14 and C5b machinery. That's a multi-session job, and claiming it means posting on GitHub.
+
+## Red dot-grid marks: no hidden channel (2026-12-28)
+`research/reddots.py` finds every small red mark on pages 0-74 and compares the exact dot geometry, with a 3 px tolerance.
+- LP2 has only two shapes:
+  - T6, 13 dots, 14 copies, on pages 17, 19, 20, 23, 31, 39, 43, 49, 50×2, 56×2, 72 and 73.
+  - T7, 10 dots, on pages 53, 55, 66 and 73.
+- Every copy is pixel-identical, so the marks are ornaments, not data. A naive grid quantisation flagged page 43 as different; that was an artifact.
+- LP1 uses other shapes: T0 eleven times, plus one-offs on pages 3, 4, 11 and 12.
+- The colour is the same red everywhere (RGB ≈ 171, 9, 10).
+- **Production clue:** pages 21, 22, 26-30, 51 and 52 are RGB files with zero chroma. The grayscale-encoded pages come in runs (33-38, 41-42, 45-48, 58-65, 67-69). This fits batch export settings, not a message.
+
+## Rune-shape channel and automated canon audit (2026-12-28)
+- **The pages are pure bilevel.** There are zero mid-grey pixels on gray pages and 0.2% on RGB pages, so there's no anti-aliasing.
+- **Same-class copies match to within 1 px.** About 40-50% of the copies of Y, M, E, U, O, L, R, N and B form a second version, which differs from the first by every stroke edge shifting exactly 1 px (`research/glyph_vshow.py`, `glyph_variant_diff.png`). That is the bilevel rasteriser rounding a fractional glyph position, not a designed mark.
+  - Classes whose stroke edges sit on whole pixels (I, C, H, J, P) show no variants.
+  - The variant mixes within every page, at 7-21%.
+  - **No shape channel.**
+- **Intra-word spacing is regular.** 98% of ink-to-ink gaps are within ±2 px of an additive per-class advance model (`glyph_layout.py`). The outliers are mis-segmented boxes. **No spacing channel.** A per-line justification term adds nothing.
+- **Automated canon audit (`canon_audit2.py`):** 2,947 glyphs from 16 LP2 images (iddqd 26-66) were leader-clustered by padded XOR shape, with a threshold of 300 px, into 41 clusters. All 29 classes are represented.
+  - 128 of 131 lines pair with the canon. The 3 mis-paired lines are segmentation errors: img 28 L12, and img 56 L4 and L5.
+  - There are **0 isolated canon disagreements** inside the 128 good lines. About 2,900 runes (≈22% of LP2) are pixel-consistent with the canon.
+  - This is independent of any reader. It strengthens Round 60's "no canon error" result.
+  - A first nearest-neighbour version reported 386 "disagreements". Those were tie-break artifacts at distance 0 (`canon_audit.py`, superseded).
+- **Coverage limit:** pages locked by the OpenPuff sweep, and pages whose line count did not match, were skipped. Extending coverage to every LP2 page is a cheap follow-up.
